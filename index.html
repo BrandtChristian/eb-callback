@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Enable Banking callback</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      max-width: 640px;
+      margin: 4rem auto;
+      padding: 0 1.25rem;
+      line-height: 1.5;
+    }
+    h1 { font-size: 1.25rem; margin-bottom: 0.25rem; }
+    .muted { color: #6b7280; font-size: 0.95rem; }
+    .card {
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-top: 1.5rem;
+      background: rgba(127,127,127,0.05);
+    }
+    .label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: #6b7280; }
+    .value {
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 1.05rem;
+      word-break: break-all;
+      margin: 0.25rem 0 0.75rem 0;
+      user-select: all;
+    }
+    button {
+      font: inherit;
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid #6b7280;
+      background: transparent;
+      cursor: pointer;
+    }
+    button:active { transform: translateY(1px); }
+    .ok { color: #059669; }
+    .err { color: #b91c1c; }
+    pre { background: rgba(127,127,127,0.08); padding: 0.75rem; border-radius: 8px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>Enable Banking — auth callback</h1>
+  <p class="muted">
+    Copy the <code>code</code> below and paste it into your terminal:
+    <br>
+    <code>uv run eb-sync complete &lt;CODE&gt; --bank "&lt;BANK NAME&gt;"</code>
+  </p>
+
+  <div class="card">
+    <div class="label">code</div>
+    <div id="code" class="value">—</div>
+    <button id="copy">Copy code</button>
+    <span id="copyStatus" class="muted"></span>
+  </div>
+
+  <div class="card">
+    <div class="label">state</div>
+    <div id="state" class="value">—</div>
+    <div class="label" style="margin-top:0.5rem;">full query string</div>
+    <pre id="raw">—</pre>
+    <div id="error" class="err"></div>
+  </div>
+
+  <script>
+    const q = new URLSearchParams(location.search);
+    const code = q.get("code");
+    const state = q.get("state");
+    const err = q.get("error");
+
+    document.getElementById("code").textContent = code || "(none)";
+    document.getElementById("state").textContent = state || "(none)";
+    document.getElementById("raw").textContent = location.search || "(empty)";
+    if (err) document.getElementById("error").textContent = "Error: " + err;
+
+    const btn = document.getElementById("copy");
+    const status = document.getElementById("copyStatus");
+    btn.addEventListener("click", async () => {
+      if (!code) { status.textContent = "no code to copy"; return; }
+      try {
+        await navigator.clipboard.writeText(code);
+        status.textContent = "copied!";
+        status.className = "ok";
+      } catch (e) {
+        status.textContent = "copy failed: " + e.message;
+        status.className = "err";
+      }
+    });
+  </script>
+</body>
+</html>
